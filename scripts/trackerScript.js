@@ -113,7 +113,7 @@ function handleError(error) {
         alert('Wake time should be after sleep time.');
       }
     } else {
-      alert('Please enter a valid time in HH:MM AM/PM format.');
+      alert('Please enter a valid time in HH:MM format (24-hour).');
     }
   });
 
