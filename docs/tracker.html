@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker — Sleep.io Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<link rel="stylesheet" href="assets/demo.css">
+<style>
+  .sleep-duration-visualization { max-width: 500px; margin: 20px auto; }
+</style>
+</head>
+<body class="bg-gray-900 text-white">
+<div class="demo-banner">Demo mode — sample data only. Submitting the form updates the charts live but isn't saved anywhere.</div>
+<div id="site-nav"></div>
+
+<section class="relative py-16 px-4 flex flex-col items-center text-center">
+  <img src="assets/images/evening_sky.png" alt="Night Sky" class="absolute top-0 left-0 w-full h-full object-cover opacity-60 -z-10" />
+  <div class="z-10 flex flex-col md:flex-row justify-between items-center gap-8 w-full max-w-4xl mx-auto">
+    <div>
+      <h1 class="text-4xl md:text-6xl font-bold mb-4">Hello, Demo User</h1>
+      <p class="text-xl">Let's continue tracking your sleep</p>
+    </div>
+    <div class="p-6 bg-white/10 backdrop-blur-lg rounded-xl border border-gray-200/30 flex items-center gap-8">
+      <div class="flex flex-col items-center">
+        <div class="w-32 h-32 border-8 rounded-full border-green-500 text-4xl font-bold flex justify-center items-center" id="sleepScoreDisplay">--%</div>
+        <p class="mt-2">Sleep Score</p>
+      </div>
+      <div class="space-y-3 text-left">
+        <div class="flex items-center justify-between gap-4"><span class="text-sm">Hours Slept</span><span class="text-sm font-semibold" id="hoursSleptDisplay">--:--</span></div>
+        <div class="flex items-center justify-between gap-4"><span class="text-sm">Wake Time</span><span class="text-sm font-semibold" id="wakeTimeDisplay">--:--</span></div>
+        <div class="flex items-center justify-between gap-4"><span class="text-sm">Sleep Streak</span><span class="text-sm font-semibold" id="sleepStreakDisplay">-- Days</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="relative py-16 px-4 flex flex-col items-center">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 max-w-5xl w-full">
+
+    <form id="sleepTrackerForm" class="p-6">
+      <div class="bg-gray-700 p-4 rounded-lg">
+        <div class="mb-4">
+          <label for="dateOfSleep" class="block mb-2">Date of Sleep</label>
+          <input type="date" id="dateOfSleep" name="dateOfSleep" class="w-full p-2 bg-gray-600 rounded" required>
+        </div>
+        <div class="mb-4">
+          <label for="sleepTime" class="block mb-2">Sleep Time</label>
+          <input type="time" id="sleepTime" name="sleepTime" class="w-full p-2 bg-gray-600 rounded" required>
+        </div>
+        <div class="mb-4">
+          <label for="wakeTime" class="block mb-2">Wake Time</label>
+          <input type="time" id="wakeTime" name="wakeTime" class="w-full p-2 bg-gray-600 rounded" required>
+        </div>
+        <div class="mb-4">
+          <label for="sleepQuality" class="block mb-2">Sleep Quality</label>
+          <select id="sleepQuality" name="sleepQuality" class="w-full p-2 bg-gray-600 rounded">
+            <option value="Very Bad">Very Bad</option>
+            <option value="Bad">Bad</option>
+            <option value="Fair">Fair</option>
+            <option value="Good" selected>Good</option>
+            <option value="Excellent">Excellent</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label for="comments" class="block mb-2">Comments</label>
+          <textarea id="comments" name="comments" placeholder="Add a comment" class="w-full p-2 bg-gray-600 rounded"></textarea>
+        </div>
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Submit Sleep Data</button>
+      </div>
+    </form>
+
+    <div class="sleep-schedule-assistant">
+      <div class="mb-4">
+        <h3 class="text-lg font-semibold">Suggested Sleep Time</h3>
+        <p class="text-2xl" id="suggestedSleepTime">--:--</p>
+        <p class="text-sm">Based on your recent sleep patterns.</p>
+      </div>
+      <div class="sleep-duration-visualization">
+        <canvas id="sleepDurationChart"></canvas>
+      </div>
+      <div id="sleepTimeFeedback" class="mt-4 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+</section>
+
+<section class="relative py-12 px-4 bg-gray-800">
+  <div class="flex flex-col items-center w-full max-w-6xl mx-auto">
+    <div class="w-full text-center mb-8">
+      <h1 class="text-3xl font-bold">Your Predicted Sleep Cycle</h1>
+      <p class="text-lg font-light">Hypnogram of your most recent night, hover a segment for details.</p>
+    </div>
+    <div class="flex flex-col lg:flex-row justify-around items-start gap-8 w-full">
+      <div class="progress-circles-container" id="progressCircles"></div>
+      <div class="chart-container flex-grow w-full" style="height:400px;">
+        <canvas id="sleepCycleChart"></canvas>
+      </div>
+      <div class="sleep-info w-full lg:w-72" id="sleepStageInfo">
+        <h2 id="sleepStageTitle">N1: Light Sleep</h2>
+        <p id="sleepStageDescription" class="text-sm mt-2">This stage marks the transition from wakefulness into sleep. It's easy to be awakened from this stage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="assets/nav.js"></script>
+<script src="assets/mock-data.js"></script>
+<script src="assets/sleep-logic.js"></script>
+<script>
+renderNav("tracker");
+renderFooter();
+document.getElementById("dateOfSleep").max = new Date().toISOString().slice(0, 10);
+
+const stageInfo = {
+  N1: { title: "N1: Light Sleep", description: "The N1 stage marks the transition from wakefulness into sleep. It's a light sleep stage from which you can be easily awakened." },
+  N2: { title: "N2: Intermediate Sleep", description: "N2 accounts for the largest portion of the sleep cycle, a transitional phase into deeper sleep. Heart rate and breathing stabilize and body temperature drops." },
+  N3: { title: "N3: Deep Sleep", description: "N3, or slow-wave sleep, is the most restorative stage. The body repairs muscle and tissue, boosts immune function, and builds energy for the next day." },
+  REM: { title: "REM Sleep", description: "REM sleep is characterized by rapid eye movement and vivid dreaming. It enhances learning, memory, and emotional health." },
+};
+
+let durationChart = null;
+let cycleChart = null;
+
+function renderWidget() {
+  const entries = getSleepEntries();
+  const sleepScore = calculateSleepScore(entries);
+  const lastDuration = getLastSleepDuration(entries);
+  const wakeTime = getLatestWakeTime(entries);
+  const streak = calculateSleepStreak(entries);
+  const avgDurationStr = getSleepTimeAverage(entries);
+
+  document.getElementById("sleepScoreDisplay").textContent = sleepScore + "%";
+  document.getElementById("hoursSleptDisplay").textContent = lastDuration;
+  document.getElementById("wakeTimeDisplay").textContent = wakeTime;
+  document.getElementById("sleepStreakDisplay").textContent = streak + " Days";
+  document.getElementById("suggestedSleepTime").textContent = getAverageBedtime(entries);
+
+  renderDurationChart(avgDurationStr);
+  renderHypnogram(entries);
+  updateFeedback(sleepScore, streak, lastDuration, wakeTime, avgDurationStr);
+}
+
+function renderDurationChart(avgDurationStr) {
+  const match = avgDurationStr.match(/(\d+)hrs (\d+)mins/);
+  const avgHours = match ? Number(match[1]) + Number(match[2]) / 60 : 0;
+  const ctx = document.getElementById("sleepDurationChart").getContext("2d");
+  if (durationChart) durationChart.destroy();
+  durationChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["Your Average Sleep", "Recommended Sleep"],
+      datasets: [{
+        label: "Hours of Sleep",
+        data: [avgHours, 8],
+        backgroundColor: ["rgba(75, 192, 192, 0.6)", "rgba(54, 162, 235, 0.6)"],
+        borderColor: ["rgba(75, 192, 192, 1)", "rgba(54, 162, 235, 1)"],
+        borderWidth: 1,
+      }],
+    },
+    options: {
+      indexAxis: "y",
+      scales: {
+        x: { beginAtZero: true, ticks: { color: "white" }, title: { display: true, text: "Hours", color: "white" } },
+        y: { ticks: { color: "white" } },
+      },
+      plugins: { legend: { display: false } },
+      maintainAspectRatio: false,
+      responsive: true,
+    },
+  });
+}
+
+function renderHypnogram(entries) {
+  const circlesContainer = document.getElementById("progressCircles");
+  circlesContainer.innerHTML = "";
+
+  if (entries.length === 0) {
+    circlesContainer.innerHTML = "<p>No sleep data available yet.</p>";
+    return;
+  }
+
+  const latest = entries[entries.length - 1];
+  const sleepCycles = calculateSleepStages(latest.sleepTime, latest.wakeTime, latest.quality);
+  const percentages = calculateStagePercentages(sleepCycles);
+
+  const colors = { N1: "#3498db", N2: "#e74c3c", N3: "#f1c40f", REM: "#2ecc71" };
+  const labels = { N1: "Light", N2: "Intermediate", N3: "Deep", REM: "REM" };
+
+  Object.keys(percentages).forEach((stage) => {
+    const wrap = document.createElement("div");
+    wrap.className = "percentage-chart-container";
+    wrap.innerHTML = `<canvas id="progress${stage}" width="100" height="100"></canvas><figcaption class="chart-label">${labels[stage]}</figcaption>`;
+    circlesContainer.appendChild(wrap);
+  });
+
+  Object.keys(percentages).forEach((stage) => {
+    const ctx = document.getElementById("progress" + stage).getContext("2d");
+    new Chart(ctx, {
+      type: "doughnut",
+      data: { datasets: [{ data: [percentages[stage], 100 - percentages[stage]], backgroundColor: [colors[stage], "lightgrey"], borderWidth: 0 }] },
+      options: {
+        rotation: Math.PI,
+        circumference: 115 * Math.PI,
+        cutout: "60%",
+        responsive: false,
+        maintainAspectRatio: false,
+        animation: { animateRotate: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false },
+          title: { display: true, text: percentages[stage] + "%", color: "white", font: { size: 16 } },
+        },
+      },
+    });
+  });
+
+  // Hypnogram line chart
+  const sleepStartTime = new Date("1970-01-01T" + latest.sleepTime + ":00Z");
+  const wakeEndTime = new Date("1970-01-01T" + latest.wakeTime + ":00Z");
+  if (wakeEndTime <= sleepStartTime) wakeEndTime.setUTCDate(wakeEndTime.getUTCDate() + 1);
+
+  let currentTime = sleepStartTime;
+  const transformed = sleepCycles.flatMap((cycle) =>
+    Object.entries(cycle).map(([stage, duration]) => {
+      const endTime = new Date(currentTime.getTime() + duration * 60000);
+      const segment = { x: currentTime, x2: endTime, y: stage };
+      currentTime = endTime;
+      return segment;
+    })
+  );
+
+  const ctx2 = document.getElementById("sleepCycleChart").getContext("2d");
+  if (cycleChart) cycleChart.destroy();
+  const gradient = ctx2.createLinearGradient(0, 0, 0, ctx2.canvas.height);
+  gradient.addColorStop(0, "#002d72");
+  gradient.addColorStop(1, "#81a4f8");
+
+  cycleChart = new Chart(ctx2, {
+    type: "line",
+    data: { datasets: [{ label: "Sleep Stage", data: transformed, borderColor: gradient, borderWidth: 2, pointRadius: 5, pointHoverRadius: 10, pointHitRadius: 20, stepped: true }] },
+    options: {
+      onHover: (event, elements) => {
+        if (elements.length > 0) {
+          const el = elements[0];
+          const stage = cycleChart.data.datasets[el.datasetIndex].data[el.index].y;
+          if (stageInfo[stage]) {
+            document.getElementById("sleepStageTitle").textContent = stageInfo[stage].title;
+            document.getElementById("sleepStageDescription").textContent = stageInfo[stage].description;
+          }
+        }
+      },
+      scales: {
+        x: { type: "time", time: { tooltipFormat: "HH:mm" }, title: { display: true, text: "Time of Night", color: "white" }, ticks: { color: "white" } },
+        y: { reversed: true, type: "category", labels: ["N1", "REM", "N2", "N3"], ticks: { color: "white" } },
+      },
+      elements: { line: { fill: false, tension: 0 }, point: { radius: 0 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          mode: "nearest",
+          intersect: false,
+          callbacks: {
+            title: (context) => {
+              const seg = context[0].raw;
+              return seg.y + ": " + seg.x.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) + " - " + seg.x2.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+            },
+            label: (context) => {
+              const seg = context.raw;
+              const duration = (seg.x2 - seg.x) / 60000;
+              return `Duration: ${duration.toFixed(0)} minutes`;
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+function updateFeedback(sleepScore, streak, lastDuration, wakeTime, avgDurationStr) {
+  const el = document.getElementById("sleepTimeFeedback");
+  const match = avgDurationStr.match(/(\d+)hrs (\d+)mins/);
+  const avgHours = match ? Number(match[1]) + Number(match[2]) / 60 : 0;
+
+  if (!sleepScore) {
+    el.innerHTML = `<h2 class="text-lg font-semibold">Welcome to Sleep.io</h2><p>Begin your sleep journey by entering your sleep data.</p>`;
+  } else if (avgHours >= 8) {
+    el.innerHTML = `Fantastic! You're averaging <strong>more than the recommended 8 hours</strong> of sleep. Your current sleep score is <strong>${sleepScore}</strong>, and you've maintained a streak of <strong>${streak} days</strong>. Last night you slept <strong>${lastDuration}</strong> and woke at <strong>${wakeTime}</strong>. Keep it up.`;
+  } else {
+    el.innerHTML = `You're averaging <strong>${avgDurationStr}</strong>, a little under the recommended 7-9 hours. Your sleep score is <strong>${sleepScore}</strong> with a <strong>${streak}-day</strong> streak — try shifting bedtime earlier by 15-20 minutes to close the gap.`;
+  }
+}
+
+document.getElementById("sleepTrackerForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const dateOfSleep = document.getElementById("dateOfSleep").value;
+  const sleepTime = document.getElementById("sleepTime").value;
+  const wakeTime = document.getElementById("wakeTime").value;
+  const quality = document.getElementById("sleepQuality").value;
+  const comments = document.getElementById("comments").value;
+
+  if (!dateOfSleep || !sleepTime || !wakeTime) {
+    alert("Please fill in all required fields.");
+    return;
+  }
+
+  let sleepDateTime = new Date(dateOfSleep + " " + sleepTime);
+  let wakeDateTime = new Date(dateOfSleep + " " + wakeTime);
+  if (wakeDateTime < sleepDateTime) wakeDateTime.setDate(wakeDateTime.getDate() + 1);
+  const durationMs = wakeDateTime - sleepDateTime;
+  const durationHours = Math.floor(durationMs / 3600000);
+  const durationMinutes = Math.floor((durationMs % 3600000) / 60000);
+  const duration = `${String(durationHours).padStart(2, "0")}:${String(durationMinutes).padStart(2, "0")}:00`;
+
+  addSleepEntry({ date: dateOfSleep, sleepTime, wakeTime, duration, quality, comments });
+  renderWidget();
+  document.getElementById("sleepTrackerForm").reset();
+  document.getElementById("dateOfSleep").max = new Date().toISOString().slice(0, 10);
+});
+
+renderWidget();
+</script>
+</body>
+</html>

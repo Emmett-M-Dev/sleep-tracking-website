@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile — Sleep.io Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2"></script>
+<link rel="stylesheet" href="assets/demo.css">
+<style>
+  body {
+    background-image: url('assets/images/StarsBG.png');
+    background-attachment: fixed;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+  canvas { width: 100% !important; max-width: 1000px; max-height: 400px !important; }
+</style>
+</head>
+<body class="font-inter text-white">
+<div class="demo-banner">Demo mode — profile stats computed live from sample data.</div>
+<div id="site-nav"></div>
+
+<div class="min-h-screen flex">
+  <div class="flex-1 p-6 md:p-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div class="md:col-span-1">
+        <div class="flex items-center justify-between">
+          <h1 class="text-xl font-semibold">Demo User's Sleep Profile</h1>
+        </div>
+        <div class="grid grid-cols-3 gap-4 my-5">
+          <div class="bg-gray-800 p-4 rounded-lg text-center">
+            <p class="text-sm text-gray-400">Sleep Streak</p>
+            <p class="text-2xl" id="sleepStreak">--</p>
+          </div>
+          <div class="bg-gray-800 p-4 rounded-lg text-center">
+            <p class="text-sm text-gray-400">Sleep Quality Average</p>
+            <p class="text-2xl" id="sleepQualityAverage">--</p>
+          </div>
+          <div class="bg-gray-800 p-4 rounded-lg text-center">
+            <p class="text-sm text-gray-400">Average Sleep Duration</p>
+            <p class="text-2xl" id="sleepTimeAverage">--</p>
+          </div>
+        </div>
+
+        <div class="p-8 bg-gray-800 rounded-lg shadow-xl mt-5">
+          <h2 class="text-2xl font-semibold mb-6">Your Targeted Sleep Schedule</h2>
+
+          <div class="mb-6">
+            <h3 class="text-xl font-semibold mb-2">Consistent Bedtime: Your Key to Better Sleep</h3>
+            <p class="text-md">Based on your recent sleep history, you tend to fall asleep around <span class="font-semibold" id="averageBedtime">--</span>. Let's aim to maintain this routine.</p>
+          </div>
+
+          <div class="mb-6">
+            <h3 class="text-xl font-semibold mb-2">Why Consistency Matters</h3>
+            <p class="text-md">Maintaining a regular sleep schedule helps synchronize your body's internal clock, leading to better sleep quality. It can improve your mood, brain function, and overall health.</p>
+          </div>
+
+          <div class="mb-6">
+            <h3 class="text-xl font-semibold mb-2">Importance of Routine</h3>
+            <ul class="list-disc pl-5">
+              <li>Sleep Efficiency: Consistency leads to faster sleep onset and fewer nighttime awakenings.</li>
+              <li>Hormonal Balance: It supports natural hormonal cycles, including melatonin release.</li>
+              <li>Overall Health: Regular sleep patterns are linked with a lower risk of chronic disease.</li>
+            </ul>
+          </div>
+
+          <div class="mb-2">
+            <h3 class="text-xl font-semibold mb-2">Ideal Wake Time</h3>
+            <p class="text-md" id="wakeupMessage">--</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="md:col-span-1">
+        <div class="bg-gray-800 p-6 rounded-lg">
+          <h1 class="text-2xl mb-4">Sleep Consistency Graph</h1>
+          <canvas id="sleepConsistencyChart"></canvas>
+          <div class="mt-8">
+            <h2 class="text-xl mb-2">Sleep Consistency Score</h2>
+            <div class="bg-gray-700 w-full rounded-full h-6">
+              <div id="score-bar" class="bg-blue-600 h-6 rounded-full" style="width:0%;"></div>
+            </div>
+            <div class="text-xl my-2" id="score-value">Score: 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="assets/nav.js"></script>
+<script src="assets/mock-data.js"></script>
+<script src="assets/sleep-logic.js"></script>
+<script>
+renderNav("profile");
+renderFooter();
+
+const entries = getSleepEntries();
+
+document.getElementById("sleepStreak").textContent = calculateSleepStreak(entries);
+document.getElementById("sleepQualityAverage").textContent = getSleepQualityAverage(entries);
+document.getElementById("sleepTimeAverage").textContent = getSleepTimeAverage(entries);
+
+const averageBedtime = getAverageBedtime(entries);
+document.getElementById("averageBedtime").textContent = averageBedtime;
+
+if (averageBedtime !== "No sleep data available") {
+  const [h, m] = averageBedtime.split(":").map(Number);
+  const wakeHour = (h + 8) % 24;
+  const recommendedWakeupTime = `${String(wakeHour).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  document.getElementById("wakeupMessage").textContent =
+    `To help reinforce your body's natural circadian rhythm, we recommend waking up at ${recommendedWakeupTime}. This complements your bedtime and completes an ideal 8 hours of rest.`;
+} else {
+  document.getElementById("wakeupMessage").textContent = "We can't calculate your optimal wake-up time yet. Try logging your sleep for a few days.";
+}
+
+function initConsistencyGraph() {
+  const ctx = document.getElementById("sleepConsistencyChart").getContext("2d");
+  const labels = entries.map((e) => e.date);
+  const adjusted = entries.map((e) => {
+    let t = timeToDecimalHours(e.sleepTime);
+    if (t < 13) t += 24;
+    return t;
+  });
+  const avgAdjusted = adjusted.reduce((a, b) => a + b, 0) / adjusted.length;
+  const plotAvg = avgAdjusted < 18 ? avgAdjusted + 6 : avgAdjusted - 18;
+  const plotTimes = adjusted.map((t) => (t < 18 ? t + 6 : t - 18));
+
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "Sleep Time", data: plotTimes, borderColor: "rgba(75,192,192,1)", backgroundColor: "rgba(75,192,192,0.2)", borderWidth: 2, pointRadius: 3, tension: 0.1 },
+        { label: "Average Sleep Time", data: labels.map(() => plotAvg), borderColor: "rgba(153,102,255,1)", borderWidth: 2, borderDash: [5, 5] },
+      ],
+    },
+    options: {
+      scales: {
+        y: {
+          min: 0, max: 11,
+          title: { display: true, text: "Time (18:00 previous day to 13:00 current day)" },
+          ticks: { stepSize: 1, callback: (value) => { let hour = (value + 18) % 24; const suffix = hour >= 12 ? "PM" : "AM"; hour = hour % 12 || 12; return `${hour} ${suffix}`; } },
+        },
+        x: { title: { display: true, text: "Date" } },
+      },
+      maintainAspectRatio: false,
+      responsive: true,
+      plugins: { legend: { display: true } },
+    },
+  });
+}
+initConsistencyGraph();
+
+const consistencyScore = calculateConsistencyScore(entries);
+document.getElementById("score-bar").style.width = consistencyScore + "%";
+document.getElementById("score-value").textContent = "Score: " + consistencyScore;
+</script>
+</body>
+</html>

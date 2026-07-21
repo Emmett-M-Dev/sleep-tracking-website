@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sleep.io — Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+<link rel="stylesheet" href="assets/demo.css">
+<style>
+  body {
+    margin: 0;
+    background-image: url('assets/images/MoonSkyBackground.webp');
+    background-attachment: fixed;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+</style>
+</head>
+<body class="font-sans">
+<div class="demo-banner">Demo mode — sample data only, nothing here is saved. <a href="https://github.com/Emmett-M-Dev/sleep-tracking-website" class="underline ml-1">View source</a></div>
+<div id="site-nav"></div>
+
+<section class="min-h-[80vh] w-screen relative flex items-center">
+  <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+  <div class="relative z-10 w-full text-center px-4 py-24">
+    <img src="assets/images/MoonIcon1.png" alt="Sleepio logo with moon and stars" class="mx-auto mb-6 w-16">
+    <h1 class="text-white text-4xl md:text-5xl font-bold mb-4">Welcome to <b>Sleep.io</b></h1>
+    <p class="text-white mb-6">Your sleep tracker and analyst</p>
+    <a href="tracker.html" class="inline-block bg-yellow-500 text-black px-6 py-3 rounded hover:bg-yellow-600 transition duration-300 font-semibold">Enter the Demo</a>
+    <p class="text-white text-sm mt-6">Built by Emmett Murray — Lead Developer</p>
+  </div>
+</section>
+
+<section class="w-screen relative py-20 px-4">
+  <div class="max-w-screen-lg mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-x-16 gap-y-10 text-center">
+      <div class="flex flex-col items-center">
+        <img src="assets/images/Icon-Sleepy.png" alt="Track Sleep Patterns" class="mb-4 w-24">
+        <h3 class="text-xl font-bold mb-2 text-white">Track Sleep Patterns</h3>
+        <p class="text-white">A simple, smooth way to track your sleep schedule.</p>
+      </div>
+      <div class="flex flex-col items-center">
+        <img src="assets/images/attempt.png" alt="Analyze Results" class="mb-4 w-24">
+        <h3 class="text-xl font-bold mb-2 text-white">Analyze Results</h3>
+        <p class="text-white">Detailed analysis of your sleep trends and patterns.</p>
+      </div>
+      <div class="flex flex-col items-center">
+        <img src="assets/images/research.png" alt="Up-to-Date Sleep Research" class="mb-4 w-24">
+        <h3 class="text-xl font-bold mb-2 text-white">Relevant Sleep Research</h3>
+        <p class="text-white">Research-backed insights alongside your sleep data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="w-screen relative py-16 px-4">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-screen-lg mx-auto text-center">
+    <a href="history.html" class="flex flex-col justify-center items-center p-6 rounded-lg bg-gradient-to-r from-blue-500 to-teal-400">
+      <i class="fas fa-history fa-2x text-white mb-2"></i>
+      <p class="text-white">Sleep History</p>
+    </a>
+    <a href="tracker.html" class="flex flex-col justify-center items-center p-6 rounded-lg bg-gradient-to-r from-blue-500 to-teal-400">
+      <i class="fas fa-book-open fa-2x text-white mb-2"></i>
+      <p class="text-white">Tracker</p>
+    </a>
+    <a href="profile.html" class="flex flex-col justify-center items-center p-6 rounded-lg bg-gradient-to-r from-blue-500 to-teal-400">
+      <i class="fas fa-user-circle fa-2x text-white mb-2"></i>
+      <p class="text-white">Profile</p>
+    </a>
+    <a href="dreams.html" class="flex flex-col justify-center items-center p-6 rounded-lg bg-gradient-to-r from-blue-500 to-teal-400">
+      <i class="fas fa-moon fa-2x text-white mb-2"></i>
+      <p class="text-white">Dream Journal</p>
+    </a>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="assets/nav.js"></script>
+<script>
+  renderNav("dashboard");
+  renderFooter();
+</script>
+</body>
+</html>

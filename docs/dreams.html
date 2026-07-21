@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Journal — Sleep.io Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="assets/demo.css">
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    color: #333;
+    line-height: 1.6;
+    background-image: url('assets/images/dreams.webp');
+    background-attachment: fixed;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+  .container { max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+  #dreamForm, #previousEntries, #recommendedReadings {
+    background: linear-gradient(to right, rgba(0,0,0,0.7), rgba(35,37,38,0.7));
+    color: #fff;
+    border-radius: 5px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+  }
+  #dreamForm > label { display: block; margin-top: 0.75rem; }
+  .star-rating { display: flex; gap: 0.25rem; }
+  #dreamForm input, #dreamForm textarea { width: 100%; padding: 0.5rem; border-radius: 4px; border: none; margin-top: 0.25rem; }
+  #dreamForm button { margin-top: 1rem; background: #333; color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 4px; cursor: pointer; }
+  #dreamForm button:hover { background: #555; }
+  #charCount { color: #ccc; font-size: 0.9em; }
+  #searchBar { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd; color: black; }
+  #previousEntries a, #recommendedReadings a { color: #9ecbff; display: block; margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="demo-banner">Demo mode — dream entries live only in this browser tab.</div>
+<div id="site-nav"></div>
+
+<div class="container">
+  <h1 style="color:#ddd;">Dream Journal</h1>
+  <form id="dreamForm">
+    <label for="dreamDate">Date of Dream:</label>
+    <input type="date" id="dreamDate" name="dreamDate" aria-label="Date of Dream">
+
+    <label for="dreamRating">Rate Your Dream:</label>
+    <div id="dreamRating" class="star-rating" aria-label="Rate your dream">
+      <label data-value="1">&#9733;</label>
+      <label data-value="2">&#9733;</label>
+      <label data-value="3">&#9733;</label>
+      <label data-value="4">&#9733;</label>
+      <label data-value="5">&#9733;</label>
+    </div>
+
+    <label for="dreamText">Describe your dream:</label>
+    <textarea id="dreamText" name="dreamText" rows="4" maxlength="1000" aria-label="Describe your dream"></textarea>
+    <div id="charCount">0/1000</div>
+
+    <button type="submit">Submit Dream</button>
+  </form>
+
+  <div id="searchContainer">
+    <input type="text" id="searchBar" placeholder="Search dreams..." aria-label="Search dreams">
+  </div>
+
+  <section id="previousEntries">
+    <h2>Previous Entries</h2>
+  </section>
+
+  <section id="recommendedReadings">
+    <h2>Recommended Readings</h2>
+  </section>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="assets/nav.js"></script>
+<script>
+renderNav("dreams");
+renderFooter();
+</script>
+<script src="assets/dreams.js"></script>
+</body>
+</html>

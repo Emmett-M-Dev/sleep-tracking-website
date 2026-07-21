@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History — Sleep.io Demo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="assets/demo.css">
+<style>
+  body { background-image: url('assets/images/StarsBG.png'); }
+</style>
+</head>
+<body class="bg-blue-900 text-white font-sans">
+<div class="demo-banner">Demo mode — table and charts are driven by sample data.</div>
+<div id="site-nav"></div>
+
+<div class="container mx-auto mt-8 p-8">
+  <h2 class="text-3xl text-white mb-4">Hello, Demo User</h2>
+  <div class="bg-dark-panel rounded-lg p-8 shadow-lg">
+
+    <div class="flex flex-wrap -mx-3 mb-6">
+      <div class="w-full lg:w-1/2 px-3 mb-6 lg:mb-0">
+        <div class="p-6 bg-dark-panel rounded-lg">
+          <h3 class="text-xl mb-4">Sleep Duration Over Time</h3>
+          <canvas id="sleepDurationChart"></canvas>
+        </div>
+      </div>
+      <div class="w-full lg:w-1/2 px-3">
+        <div class="p-6 bg-dark-panel rounded-lg" style="height: 400px; overflow: hidden;">
+          <h3 class="text-xl mb-4">Sleep Quality Distribution</h3>
+          <canvas id="sleepQualityChart" style="display:block; max-height: 80%;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap -mx-3 mb-6 justify-between items-center">
+      <div class="w-full md:w-1/3 px-3 mb-6 md:mb-0">
+        <label class="block uppercase tracking-wide text-gray-300 text-xs font-bold mb-2" for="chartType">Choose Chart Type</label>
+        <select class="block w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 rounded" id="chartType">
+          <option>Bar</option>
+          <option>Line</option>
+        </select>
+      </div>
+      <div class="w-full md:w-1/3 px-3">
+        <label class="block uppercase tracking-wide text-gray-300 text-xs font-bold mb-2" for="qualityDropdown">Sleep Quality Breakdown</label>
+        <select class="block w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 rounded" id="qualityDropdown">
+          <option>Very Bad</option>
+          <option>Bad</option>
+          <option>Fair</option>
+          <option>Good</option>
+          <option>Excellent</option>
+          <option selected>All Qualities</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto mt-4">
+      <table class="min-w-full leading-normal">
+        <thead>
+          <tr>
+            <th class="px-5 py-3 border-b-2 border-gray-600 bg-gray-800 text-left text-xs font-semibold uppercase tracking-wider">Date</th>
+            <th class="px-5 py-3 border-b-2 border-gray-600 bg-gray-800 text-left text-xs font-semibold uppercase tracking-wider">Sleep Time</th>
+            <th class="px-5 py-3 border-b-2 border-gray-600 bg-gray-800 text-left text-xs font-semibold uppercase tracking-wider">Wake Time</th>
+            <th class="px-5 py-3 border-b-2 border-gray-600 bg-gray-800 text-left text-xs font-semibold uppercase tracking-wider">Duration</th>
+            <th class="px-5 py-3 border-b-2 border-gray-600 bg-gray-800 text-left text-xs font-semibold uppercase tracking-wider">Quality</th>
+            <th class="px-5 py-3 border-b-2 border-gray-600 bg-gray-800 text-left text-xs font-semibold uppercase tracking-wider">Comments</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-200"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="assets/nav.js"></script>
+<script src="assets/mock-data.js"></script>
+<script src="assets/sleep-logic.js"></script>
+<script>
+renderNav("history");
+renderFooter();
+
+const sleepData = getSleepEntries();
+
+function populateTable() {
+  const tableBody = document.querySelector("tbody");
+  [...sleepData].reverse().forEach((entry) => {
+    const row = tableBody.insertRow();
+    row.insertCell().textContent = entry.date;
+    row.insertCell().textContent = entry.sleepTime;
+    row.insertCell().textContent = entry.wakeTime;
+    row.insertCell().textContent = entry.duration.slice(0, 5);
+    row.insertCell().textContent = entry.quality;
+    row.insertCell().textContent = entry.comments;
+  });
+}
+
+let sleepDurationChart = null;
+function updateSleepDurationChart(chartType) {
+  const ctx = document.getElementById("sleepDurationChart").getContext("2d");
+  if (sleepDurationChart) sleepDurationChart.destroy();
+  const durationData = sleepData.map((e) => parseDurationToMinutes(e.duration) / 60);
+  sleepDurationChart = new Chart(ctx, {
+    type: chartType,
+    data: {
+      labels: sleepData.map((e) => e.date),
+      datasets: [{ label: "Sleep Duration (Hours)", data: durationData, backgroundColor: "rgba(54, 162, 235, 0.2)", borderColor: "rgba(54, 162, 235, 1)", borderWidth: 1 }],
+    },
+    options: { scales: { y: { beginAtZero: true } } },
+  });
+}
+document.getElementById("chartType").addEventListener("change", (e) => updateSleepDurationChart(e.target.value.toLowerCase()));
+
+function calculateQualityPercentages() {
+  const total = sleepData.length;
+  const counts = sleepData.reduce((acc, e) => { acc[e.quality] = (acc[e.quality] || 0) + 1; return acc; }, {});
+  const percentages = {};
+  Object.keys(counts).forEach((q) => (percentages[q] = (counts[q] / total) * 100));
+  return percentages;
+}
+
+let sleepQualityChart = null;
+function updateSleepQualityChart(selectedQuality) {
+  const ctx = document.getElementById("sleepQualityChart").getContext("2d");
+  const percentages = calculateQualityPercentages();
+  if (sleepQualityChart) sleepQualityChart.destroy();
+
+  if (selectedQuality === "All Qualities") {
+    sleepQualityChart = new Chart(ctx, {
+      type: "pie",
+      data: { labels: Object.keys(percentages), datasets: [{ data: Object.values(percentages), backgroundColor: ["#e74c3c", "#e67e22", "#f1c40f", "#2ecc71", "#3498db"] }] },
+    });
+  } else {
+    sleepQualityChart = new Chart(ctx, {
+      type: "bar",
+      data: { labels: [selectedQuality], datasets: [{ label: selectedQuality + " Quality Percentage", data: [percentages[selectedQuality] || 0], backgroundColor: "#3498db" }] },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } },
+    });
+  }
+}
+document.getElementById("qualityDropdown").addEventListener("change", (e) => updateSleepQualityChart(e.target.value));
+
+populateTable();
+updateSleepDurationChart(document.getElementById("chartType").value.toLowerCase());
+updateSleepQualityChart("All Qualities");
+</script>
+</body>
+</html>
